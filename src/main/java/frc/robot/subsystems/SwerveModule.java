@@ -50,7 +50,7 @@ public class SwerveModule extends SubsystemBase {
      * @param speed     how fast the module moves speed meters per second
      * @param direction the angle of the module in degrees
      */
-    public void setModuleState(double speed, double direction) {
+    public void setModuleVelocity(double speed, double direction) {
         // TODO: Implement how fast the moudle will go and where
         // pivot
         var currentPivotAngle = getAngle();
@@ -66,7 +66,7 @@ public class SwerveModule extends SubsystemBase {
     }
 
     public void setModuleState(SwerveModuleState state) {
-        setModuleState(state.speedMetersPerSecond, state.angle.getDegrees());
+        setModuleVelocity(state.speedMetersPerSecond, state.angle.getDegrees());
     }
 
     public double getAngle() {
