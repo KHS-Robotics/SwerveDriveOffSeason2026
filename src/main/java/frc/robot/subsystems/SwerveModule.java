@@ -1,0 +1,91 @@
+package frc.robot.subsystems;
+
+import com.revrobotics.spark.SparkMax;
+import com.ctre.phoenix6.hardware.CANcoder;
+import com.revrobotics.spark.ClosedLoopSlot;
+import com.revrobotics.spark.SparkClosedLoopController;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
+
+import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.controller.SimpleMotorFeedforward;
+import edu.wpi.first.math.kinematics.SwerveModuleState;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants.SwerveDriveConstants;
+
+public class SwerveModule extends SubsystemBase {
+    private SparkMax pivotMotor;
+    private SparkMax driveMotor;
+    private CANcoder pivotEncoder;
+    private double offsetAngle;
+    private final PIDController pivotPID;
+
+    private SparkClosedLoopController drivePID;
+    private final SimpleMotorFeedforward driveFeedForward;
+    
+
+    public SwerveModule(int pivotId, int driveId, int pivotEncoderId, double offsetAngle) {
+        pivotMotor = new SparkMax(pivotId, MotorType.kBrushless);
+        driveMotor = new SparkMax(driveId, MotorType.kBrushless);
+        pivotEncoder = new CANcoder(pivotEncoderId);
+        this.offsetAngle = offsetAngle;
+
+        drivePID = driveMotor.getClosedLoopController();
+        driveFeedForward = new SimpleMotorFeedforward(SwerveDriveConstants.DRIVE_MODULE_KS, SwerveDriveConstants.DRIVE_MODULE_KV, SwerveDriveConstants.DRIVE_MODULE_KA);
+
+        pivotPID = new PIDController(SwerveDriveConstants.DRIVE_MODULE_PIVOT_P,SwerveDriveConstants.DRIVE_MODULE_PIVOT_I, SwerveDriveConstants.DRIVE_MODULE_PIVOT_D);
+        pivotPID.enableContinuousInput(-180, 180);
+        pivotPID.setTolerance(1);
+
+    }
+
+    public void stop() {
+        pivotMotor.stopMotor();
+        driveMotor.stopMotor();
+    }
+
+    /**
+     * Tells the module to go in a certain speed or direction
+     * 
+     * @param speed     how fast the module moves speed meters per second
+     * @param direction the angle of the module in degrees
+     */
+    public void setModuleState(double speed, double direction) {
+        // TODO: Implement how fast the moudle will go and where
+        // pivot
+        var currentPivotAngle = getAngle();
+        var targetPivotAngle = direction;
+        var pivotOutput = MathUtil.clamp(pivotPID.calculate(currentPivotAngle, targetPivotAngle), -1, 1);
+        pivotMotor.set(pivotOutput);
+
+        // drive
+        var driveOutput = speed;
+        drivePID.setSetpoint(driveOutput, SparkMax.ControlType.kVoltage, ClosedLoopSlot.kSlot0,
+                driveFeedForward.calculate(driveOutput));
+
+    }
+
+    public void setModuleState(SwerveModuleState state) {
+        setModuleState(state.speedMetersPerSecond, state.angle.getDegrees());
+    }
+
+    public double getAngle() {
+        double voltage = pivotEncoder.getAbsolutePosition().getValueAsDouble();
+        double angle = voltage * 360 + offsetAngle;
+
+        if (angle > 0) {
+            angle %= 360;
+            if (angle > 180) {
+                angle -= 360;
+            }
+        } else if (angle < 0) {
+            angle %= -360;
+            if (angle < -180) {
+                angle += 360;
+            }
+        }
+
+        return angle;
+    }
+
+}
