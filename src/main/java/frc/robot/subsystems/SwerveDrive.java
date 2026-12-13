@@ -8,6 +8,7 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 import frc.robot.RobotMap;
@@ -36,15 +37,20 @@ public class SwerveDrive extends SubsystemBase {
             m_frontLeftLocation, m_frontRightLocation, m_backLeftLocation, m_backRightLocation);
 
     public SwerveDrive() {
-        frontLeft = new SwerveModule(RobotMap.kFrontLeftPivotMotorId, RobotMap.kFrontLeftDriveMotorId,
-                RobotMap.kFrontLeftPivotEncoderId, SwerveDriveConstants.kfrontLeftOffset);
-        frontRight = new SwerveModule(RobotMap.kFrontRightPivotMotorId, RobotMap.kFrontRightDriveMotorId,
-                RobotMap.kFrontRightPivotEncoderId, SwerveDriveConstants.kfrontRightOffset);
-        backLeft = new SwerveModule(RobotMap.kBackLeftPivotMotorId, RobotMap.kBackLeftDriveMotorId,
-                RobotMap.kBackLeftPivotEncoderId, SwerveDriveConstants.kbackLeftOffset);
-        backRight = new SwerveModule(RobotMap.kBackRightPivotMotorId, RobotMap.kBackRightDriveMotorId,
-                RobotMap.kBackRightPivotEncoderId, SwerveDriveConstants.kbackRightOffset);
+        frontLeft = new SwerveModule("FL" , RobotMap.kFrontLeftPivotMotorId, RobotMap.kFrontLeftDriveMotorId,
+                RobotMap.kFrontLeftPivotEncoderId, SwerveDriveConstants.kFrontLeftOffset);
+        frontRight = new SwerveModule("FR", RobotMap.kFrontRightPivotMotorId, RobotMap.kFrontRightDriveMotorId,
+                RobotMap.kFrontRightPivotEncoderId, SwerveDriveConstants.kFrontRightOffset);
+        backLeft = new SwerveModule("BL", RobotMap.kBackLeftPivotMotorId, RobotMap.kBackLeftDriveMotorId,
+                RobotMap.kBackLeftPivotEncoderId, SwerveDriveConstants.kBackLeftOffsetDegrees);
+        backRight = new SwerveModule("BR", RobotMap.kBackRightPivotMotorId, RobotMap.kBackRightDriveMotorId,
+                RobotMap.kBackRightPivotEncoderId, SwerveDriveConstants.kBackRightOffsetDegrees);
         navx = new AHRS(NavXComType.kUSB1);
+
+        SmartDashboard.putData("FL", frontLeft);
+        SmartDashboard.putData("FR", frontRight);
+        SmartDashboard.putData("BL", backLeft);
+        SmartDashboard.putData("BR", backRight);
     }
 
     public Rotation2d getRotation() {
@@ -92,9 +98,11 @@ public class SwerveDrive extends SubsystemBase {
         SwerveModuleState backRightState = moduleStates[3];
 
         // set the states
-        frontLeft.setModuleState(frontLeftState);
-        frontRight.setModuleState(frontRightState);
-        backLeft.setModuleState(backLeftState);
-        backRight.setModuleState(backRightState);
+        //frontLeft.setModuleState(frontLeftState);
+        //frontRight.setModuleState(frontRightState);
+       // backLeft.setModuleState(backLeftState);
+        //Needs further testing
+        backRight.setModuleState(backRightState); 
+        
     }
 }

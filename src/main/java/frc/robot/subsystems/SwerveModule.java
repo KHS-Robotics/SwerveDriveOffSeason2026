@@ -1,6 +1,9 @@
 package frc.robot.subsystems;
 
 import com.revrobotics.spark.SparkMax;
+
+import java.util.jar.Attributes.Name;
+
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.SparkClosedLoopController;
@@ -10,6 +13,7 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.controller.SimpleMotorFeedforward;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
+import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.SwerveDriveConstants;
 
@@ -19,24 +23,37 @@ public class SwerveModule extends SubsystemBase {
     private CANcoder pivotEncoder;
     private double offsetAngle;
     private final PIDController pivotPID;
+    private String name;
 
     private SparkClosedLoopController drivePID;
     private final SimpleMotorFeedforward driveFeedForward;
-    
 
-    public SwerveModule(int pivotId, int driveId, int pivotEncoderId, double offsetAngle) {
+    public SwerveModule(String name, int pivotId, int driveId, int pivotEncoderId, double offsetAngle) {
         pivotMotor = new SparkMax(pivotId, MotorType.kBrushless);
         driveMotor = new SparkMax(driveId, MotorType.kBrushless);
         pivotEncoder = new CANcoder(pivotEncoderId);
         this.offsetAngle = offsetAngle;
+        this.name = name;
 
         drivePID = driveMotor.getClosedLoopController();
-        driveFeedForward = new SimpleMotorFeedforward(SwerveDriveConstants.DRIVE_MODULE_KS, SwerveDriveConstants.DRIVE_MODULE_KV, SwerveDriveConstants.DRIVE_MODULE_KA);
+        driveFeedForward = new SimpleMotorFeedforward(SwerveDriveConstants.DRIVE_MODULE_KS,
+                SwerveDriveConstants.DRIVE_MODULE_KV, SwerveDriveConstants.DRIVE_MODULE_KA);
 
-        pivotPID = new PIDController(SwerveDriveConstants.DRIVE_MODULE_PIVOT_P,SwerveDriveConstants.DRIVE_MODULE_PIVOT_I, SwerveDriveConstants.DRIVE_MODULE_PIVOT_D);
+        pivotPID = new PIDController(SwerveDriveConstants.DRIVE_MODULE_PIVOT_P,
+                SwerveDriveConstants.DRIVE_MODULE_PIVOT_I, SwerveDriveConstants.DRIVE_MODULE_PIVOT_D);
         pivotPID.enableContinuousInput(-180, 180);
         pivotPID.setTolerance(1);
 
+    }
+
+    @Override
+    public void initSendable(SendableBuilder builder) {
+        super.initSendable(builder);
+        builder.addDoubleProperty(name + "-angle", () -> getAngle(), null);
+    }
+
+    @Override
+    public void periodic() {
     }
 
     public void stop() {
