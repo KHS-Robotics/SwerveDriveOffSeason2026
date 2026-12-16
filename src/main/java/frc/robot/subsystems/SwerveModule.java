@@ -5,9 +5,13 @@ import com.revrobotics.spark.SparkMax;
 import java.util.jar.Attributes.Name;
 
 import com.ctre.phoenix6.hardware.CANcoder;
-import com.revrobotics.spark.ClosedLoopSlot;
-import com.revrobotics.spark.SparkClosedLoopController;
+import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.PersistMode;
+import com.revrobotics.RelativeEncoder;
+import com.revrobotics.spark.SparkClosedLoopController;
+import com.revrobotics.spark.ClosedLoopSlot;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
@@ -15,7 +19,13 @@ import edu.wpi.first.math.controller.SimpleMotorFeedforward;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants;
 import frc.robot.Constants.SwerveDriveConstants;
+
+import com.revrobotics.spark.config.ClosedLoopConfig;
+import com.revrobotics.spark.config.EncoderConfig;
+import com.revrobotics.spark.config.SparkMaxConfig;
+import com.revrobotics.ResetMode;
 
 public class SwerveModule extends SubsystemBase {
     private SparkMax pivotMotor;
@@ -30,10 +40,25 @@ public class SwerveModule extends SubsystemBase {
 
     public SwerveModule(String name, int pivotId, int driveId, int pivotEncoderId, double offsetAngle) {
         pivotMotor = new SparkMax(pivotId, MotorType.kBrushless);
-        driveMotor = new SparkMax(driveId, MotorType.kBrushless);
         pivotEncoder = new CANcoder(pivotEncoderId);
         this.offsetAngle = offsetAngle;
         this.name = name;
+
+        var driveEncoderConfig = new EncoderConfig()
+        .positionConversionFactor(Constants.SwerveDriveConstants.kDriveEncoderPositionConversionFactor)
+        .velocityConversionFactor(Constants.SwerveDriveConstants.kDriveEncoderVelocityConversionFactor);
+    var driveClosedLoopConfig = new ClosedLoopConfig()
+        .pid(Constants.SwerveDriveConstants.DRIVE_MODULE_P, Constants.SwerveDriveConstants.DRIVE_MODULE_I, Constants.SwerveDriveConstants.DRIVE_MODULE_D, ClosedLoopSlot.kSlot0);
+    var driveMotorConfig = new SparkMaxConfig()
+        .idleMode(IdleMode.kBrake)
+        .smartCurrentLimit(40)
+        .inverted(false)
+        // .apply(driveEncoderConfig)
+        .apply(driveClosedLoopConfig);
+    driveMotor = new SparkMax(driveId, MotorType.kBrushless);
+    driveMotor.configure(driveMotorConfig, ResetMode.kResetSafeParameters,
+        PersistMode.kPersistParameters);
+
 
         drivePID = driveMotor.getClosedLoopController();
         driveFeedForward = new SimpleMotorFeedforward(SwerveDriveConstants.DRIVE_MODULE_KS,

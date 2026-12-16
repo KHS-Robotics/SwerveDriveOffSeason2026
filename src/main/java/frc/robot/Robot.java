@@ -80,7 +80,7 @@ public class Robot extends TimedRobot {
   /** This function is called periodically during operator control. */
   @Override
   public void teleopPeriodic() {
-    m_robotContainer.drive.set(1,1,0, false);
+    m_robotContainer.drive.set(0,0,1, false);
   }
 
   @Override

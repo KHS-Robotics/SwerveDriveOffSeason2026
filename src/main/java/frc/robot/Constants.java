@@ -27,7 +27,7 @@ public final class Constants {
     public final static double kTranslationXOffset = Units.inchesToMeters(8.25);
     public final static double kTranslationYOffset = Units.inchesToMeters(8.25);
 
-    public static final double DRIVE_MODULE_PIVOT_P = 0.0005;
+    public static final double DRIVE_MODULE_PIVOT_P = 0.007;
     public static final double DRIVE_MODULE_PIVOT_I = 0.0;
     public static final double DRIVE_MODULE_PIVOT_D = 0.0001;
 
@@ -43,5 +43,11 @@ public final class Constants {
     public static final double kFrontRightOffset = 135;
     public static final double kBackLeftOffsetDegrees = 315;
     public static final double kBackRightOffsetDegrees = 45;
+
+    public static final double SDS_L2_DRIVE_GEARING = 6.75;
+    public static final double kDriveWheelRadiusMeters = Units.inchesToMeters(2);
+    public static final double kDriveEncoderPositionConversionFactor = (2 * Math.PI * kDriveWheelRadiusMeters)
+      / SDS_L2_DRIVE_GEARING;
+    public static final double kDriveEncoderVelocityConversionFactor = kDriveEncoderPositionConversionFactor / 60.0;
   }
 }

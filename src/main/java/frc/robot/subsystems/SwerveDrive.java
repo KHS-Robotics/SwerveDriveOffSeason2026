@@ -98,9 +98,9 @@ public class SwerveDrive extends SubsystemBase {
         SwerveModuleState backRightState = moduleStates[3];
 
         // set the states
-        //frontLeft.setModuleState(frontLeftState);
-        //frontRight.setModuleState(frontRightState);
-       // backLeft.setModuleState(backLeftState);
+        frontLeft.setModuleState(frontLeftState);
+        frontRight.setModuleState(frontRightState);
+        backLeft.setModuleState(backLeftState);
         //Needs further testing
         backRight.setModuleState(backRightState); 
         
